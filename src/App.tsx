@@ -12,6 +12,10 @@ import { Language, translations } from './i18n/translations';
 import { AcceleratorForm } from './components/AcceleratorForm';
 import { TranslationDashboard } from './components/TranslationDashboard';
 import { DigitalizationFramework } from './components/DigitalizationFramework';
+import { DigitalTwinDashboard } from './components/DigitalTwinDashboard';
+import { ApiArchitectureViewer } from './components/ApiArchitectureViewer';
+import { Logo } from './components/ui/Logo';
+import { AnimatedLogo } from './components/ui/AnimatedLogo';
 
 // 1. Define the state shape
 interface AppState {
@@ -88,17 +92,9 @@ function MainLayout() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-zinc-950 transition-colors duration-200">
       {/* Header with Navigation */}
-      <header className="border-b border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-6 py-4 flex items-center justify-between sticky top-0 z-50">
+      <header className="border-b border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-6 py-4 flex items-center justify-between sticky top-0 z-50 shadow-sm">
         <div className="flex items-center gap-8">
-          <div className="flex items-center gap-2">
-            {/* Placeholder for KKM Logo Flame/Sphere */}
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-kkm-blue-light to-kkm-blue-dark flex items-center justify-center relative overflow-hidden">
-              <div className="absolute w-3 h-3 bg-kkm-orange rounded-full shadow-[0_0_10px_rgba(247,148,0,0.8)]"></div>
-            </div>
-            <h1 className="text-xl font-semibold tracking-[0.04em] text-kkm-blue-dark dark:text-white flex items-center gap-1.5">
-              <span>K.K.M.</span> <span className="font-medium tracking-[0.08em] text-sm opacity-80">INTERNATIONAL</span>
-            </h1>
-          </div>
+          <Logo variant="horizontal" />
           <nav className="hidden md:flex gap-6 ms-8">
             <a href="#" className="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-kkm-blue-light dark:hover:text-kkm-blue-light transition-colors">{t('nav.ecosystem')}</a>
             <a href="#" className="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-kkm-blue-light dark:hover:text-kkm-blue-light transition-colors">{t('nav.accelerator')}</a>
@@ -119,16 +115,29 @@ function MainLayout() {
       {/* Main Content Area */}
       <main className="flex-1 p-6 md:p-12 w-full max-w-7xl mx-auto space-y-24">
         
-        <section>
-          <div className="max-w-3xl mb-12">
-            <h2 className="text-3xl md:text-4xl font-semibold mb-4 tracking-tight text-slate-900 dark:text-white">
+        <section className="flex flex-col md:flex-row items-center justify-between gap-12">
+          <div className="max-w-2xl">
+            <h2 className="text-4xl md:text-5xl font-semibold mb-6 tracking-tight text-[#002855] dark:text-white leading-tight">
               {t('hero.title')}
             </h2>
-            <p className="text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-lg md:text-xl text-slate-600 dark:text-slate-400 leading-relaxed">
               {t('hero.subtitle')}
             </p>
+            <div className="mt-8 flex gap-4">
+              <Button variant="primary" size="lg">Explore Ecosystem</Button>
+              <Button variant="outline" size="lg">Partner Login</Button>
+            </div>
           </div>
+          <div className="w-full max-w-md flex-shrink-0">
+            {/* Animated Logo Hero Placement */}
+            <div className="relative w-full aspect-square max-w-[400px] mx-auto">
+              <div className="absolute inset-0 bg-kkm-blue-light/5 dark:bg-kkm-blue-light/10 rounded-full blur-3xl" />
+              <AnimatedLogo className="w-full h-full relative z-10" />
+            </div>
+          </div>
+        </section>
 
+        <section>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Feature Card 1 */}
             <Card>
@@ -186,16 +195,34 @@ function MainLayout() {
         {/* Phase 5.1: Digitalization Framework */}
         <section className="border-t border-slate-200 dark:border-zinc-800 pt-16">
           <div className="text-center mb-12">
-            <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mb-2">Phase 5.1: KKM Digitalization Framework</h3>
+            <h3 className="text-2xl font-semibold text-[#002855] dark:text-white mb-2">Phase 5.1: KKM Digitalization Framework</h3>
             <p className="text-slate-600 dark:text-slate-400">The synergy between traditional EPCM services and our 4 proprietary tech products.</p>
           </div>
           <DigitalizationFramework />
         </section>
 
+        {/* Phase 6.1: Digital Twin Dashboard */}
+        <section className="border-t border-slate-200 dark:border-zinc-800 pt-16">
+          <div className="text-center mb-12">
+            <h3 className="text-2xl font-semibold text-[#002855] dark:text-white mb-2">Phase 6.1: Organizational Digital Twin</h3>
+            <p className="text-slate-600 dark:text-slate-400">Real-time telemetry ingestion from Gmel, Gilt, and Gnova sensors into the central Event Ledger.</p>
+          </div>
+          <DigitalTwinDashboard />
+        </section>
+
+        {/* Phase 7.1: API Architecture Viewer */}
+        <section className="border-t border-slate-200 dark:border-zinc-800 pt-16">
+          <div className="text-center mb-12">
+            <h3 className="text-2xl font-semibold text-[#002855] dark:text-white mb-2">Phase 7.1: System Architecture & API Specs</h3>
+            <p className="text-slate-600 dark:text-slate-400">Interactive documentation for the KKM Digital Ecosystem backend topology and frontend component standards.</p>
+          </div>
+          <ApiArchitectureViewer />
+        </section>
+
         {/* Phase 2.1: Accelerator Form Integration */}
         <section className="border-t border-slate-200 dark:border-zinc-800 pt-16">
           <div className="text-center mb-12">
-            <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mb-2">Phase 2.1: Accelerator Portal</h3>
+            <h3 className="text-2xl font-semibold text-[#002855] dark:text-white mb-2">Phase 2.1: Accelerator Portal</h3>
             <p className="text-slate-600 dark:text-slate-400">Secure ingestion of startup applications with multilingual support.</p>
           </div>
           <AcceleratorForm />
@@ -204,13 +231,31 @@ function MainLayout() {
         {/* Phase 4.1: HITL Translation Dashboard */}
         <section className="border-t border-slate-200 dark:border-zinc-800 pt-16 pb-16">
           <div className="text-center mb-12">
-            <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mb-2">Phase 4.1: Internal Management Systems</h3>
+            <h3 className="text-2xl font-semibold text-[#002855] dark:text-white mb-2">Phase 4.1: Internal Management Systems</h3>
             <p className="text-slate-600 dark:text-slate-400">Human-in-the-Loop (HITL) Translation Approval Dashboard.</p>
           </div>
           <TranslationDashboard />
         </section>
 
       </main>
+
+      {/* Footer */}
+      <footer className="bg-white dark:bg-zinc-900 border-t border-slate-200 dark:border-zinc-800 py-16 mt-auto">
+        <div className="max-w-7xl mx-auto px-6 md:px-12 flex flex-col items-center text-center">
+          <Logo variant="vertical" className="mb-8" />
+          <p className="text-sm text-slate-500 max-w-md">
+            Pioneering the future of Engineering, Procurement, and Construction Management through advanced AI, Digital Twins, and global logistics optimization.
+          </p>
+          <div className="mt-8 pt-8 border-t border-slate-200 dark:border-zinc-800 w-full flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400">
+            <p>&copy; {new Date().getFullYear()} K.K.M. International. All rights reserved.</p>
+            <div className="flex gap-4 mt-4 sm:mt-0">
+              <a href="#" className="hover:text-kkm-blue-light transition-colors">Privacy Policy</a>
+              <a href="#" className="hover:text-kkm-blue-light transition-colors">Terms of Service</a>
+              <a href="#" className="hover:text-kkm-blue-light transition-colors">ISO 27001 Compliance</a>
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
