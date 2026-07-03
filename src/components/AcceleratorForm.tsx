@@ -8,9 +8,11 @@ import { Button } from './ui/Button';
 import { useLanguage } from '../contexts/LanguageContext';
 import { UploadCloud, CheckCircle2, ExternalLink } from 'lucide-react';
 import { db } from '../services/dataFoundation';
+import { useAppContext } from '../App';
 
 export function AcceleratorForm() {
   const { t } = useLanguage();
+  const { showToast } = useAppContext();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [dealRoomUrl, setDealRoomUrl] = useState<string | null>(null);
@@ -42,6 +44,7 @@ export function AcceleratorForm() {
       // 2. Handle Success
       setDealRoomUrl(response.dealRoomUrl);
       setIsSuccess(true);
+      showToast({ message: 'Application submitted successfully!', type: 'success' });
       
       // 3. Reset form
       setFormData({
@@ -51,7 +54,7 @@ export function AcceleratorForm() {
       });
     } catch (error) {
       console.error("Submission failed:", error);
-      // Handle error state here
+      showToast({ message: 'Failed to submit application. Please try again.', type: 'error' });
     } finally {
       setIsSubmitting(false);
     }

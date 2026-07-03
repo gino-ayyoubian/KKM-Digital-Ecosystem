@@ -4,6 +4,8 @@ import { Button } from './ui/Button';
 import { Input } from './ui/Input';
 import { translationService, TranslationTask } from '../services/translationService';
 import { Check, X, Languages, Clock } from 'lucide-react';
+import { useAppContext } from '../App';
+import { Skeleton } from './ui/Skeleton';
 
 export function TranslationDashboard() {
   const [tasks, setTasks] = useState<TranslationTask[]>([]);
@@ -11,13 +13,14 @@ export function TranslationDashboard() {
   const [editingTask, setEditingTask] = useState<string | null>(null);
   const [editValue, setEditValue] = useState('');
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const { showToast } = useAppContext();
 
   useEffect(() => {
     // Fetch initial pending tasks
     const fetchTasks = async () => {
       setIsLoading(true);
-      // Simulate network
-      await new Promise(resolve => setTimeout(resolve, 500));
+      // Simulate network delay
+      await new Promise(resolve => setTimeout(resolve, 1500));
       setTasks(translationService.getPendingTasks());
       setIsLoading(false);
     };
@@ -30,11 +33,12 @@ export function TranslationDashboard() {
     
     try {
       await translationService.approveTranslation(task.id, finalString, 'ADMIN_USER_1');
-      // Remove from list
       setTasks(prev => prev.filter(t => t.id !== task.id));
       setEditingTask(null);
+      showToast({ message: 'Translation approved and logged to Event Ledger.', type: 'success' });
     } catch (error) {
       console.error("Failed to approve:", error);
+      showToast({ message: 'Failed to approve translation.', type: 'error' });
     } finally {
       setActionLoading(null);
     }
@@ -45,8 +49,10 @@ export function TranslationDashboard() {
     try {
       await translationService.rejectTranslation(taskId, 'Inaccurate terminology', 'ADMIN_USER_1');
       setTasks(prev => prev.filter(t => t.id !== taskId));
+      showToast({ message: 'Translation rejected.', type: 'info' });
     } catch (error) {
       console.error("Failed to reject:", error);
+      showToast({ message: 'Failed to reject translation.', type: 'error' });
     } finally {
       setActionLoading(null);
     }
@@ -59,8 +65,10 @@ export function TranslationDashboard() {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-kkm-blue-dark"></div>
+      <div className="space-y-4 w-full max-w-4xl mx-auto">
+        <Skeleton className="h-32 w-full" />
+        <Skeleton className="h-32 w-full" />
+        <Skeleton className="h-32 w-full" />
       </div>
     );
   }

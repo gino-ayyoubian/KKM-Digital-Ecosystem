@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useCallback } from 'react';
 import { Button } from './components/ui/Button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './components/ui/Card';
-import { ShieldCheck, Activity, Globe, Languages } from 'lucide-react';
+import { ShieldCheck, Activity, Globe, Languages, X, CheckCircle2, AlertCircle, Info, Search, ChevronRight, Home } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { LanguageProvider, useLanguage } from './contexts/LanguageContext';
 import { Language, translations } from './i18n/translations';
 import { AcceleratorForm } from './components/AcceleratorForm';
@@ -16,11 +17,26 @@ import { DigitalTwinDashboard } from './components/DigitalTwinDashboard';
 import { ApiArchitectureViewer } from './components/ApiArchitectureViewer';
 import { Logo } from './components/ui/Logo';
 import { AnimatedLogo } from './components/ui/AnimatedLogo';
+import { SSOLoginModal } from './components/SSOLoginModal';
+import { Input } from './components/ui/Input';
+import { ComplianceAuditDashboard } from './components/ComplianceAuditDashboard';
+import { PerformanceDashboard } from './components/PerformanceDashboard';
+import { SupplyChainMap } from './components/SupplyChainMap';
+import { BimViewer } from './components/BimViewer';
+import { DocumentVault } from './components/DocumentVault';
+
+// Toast types
+export interface ToastOptions {
+  message: string;
+  type?: 'success' | 'error' | 'info';
+  duration?: number;
+}
 
 // 1. Define the state shape
 interface AppState {
   theme: 'light' | 'dark';
   toggleTheme: () => void;
+  showToast: (options: ToastOptions) => void;
 }
 
 // 2. Create the context
@@ -29,6 +45,7 @@ const AppContext = createContext<AppState | undefined>(undefined);
 // 3. Create a provider component
 function AppProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [toast, setToast] = useState<(ToastOptions & { id: number }) | null>(null);
 
   const toggleTheme = () => {
     setTheme((prev) => {
@@ -43,9 +60,43 @@ function AppProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const showToast = useCallback((options: ToastOptions) => {
+    const id = Date.now();
+    setToast({ ...options, id });
+    setTimeout(() => {
+      setToast((current) => (current?.id === id ? null : current));
+    }, options.duration || 4000);
+  }, []);
+
   return (
-    <AppContext.Provider value={{ theme, toggleTheme }}>
+    <AppContext.Provider value={{ theme, toggleTheme, showToast }}>
       {children}
+      
+      {/* Global Toast Notification */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            key="toast"
+            initial={{ opacity: 0, y: 50, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
+            className="fixed bottom-6 right-6 z-[200] flex items-center gap-3 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 shadow-xl rounded-xl p-4 max-w-sm"
+          >
+            {toast.type === 'success' && <CheckCircle2 className="w-5 h-5 text-emerald-500 flex-shrink-0" />}
+            {toast.type === 'error' && <AlertCircle className="w-5 h-5 text-rose-500 flex-shrink-0" />}
+            {(toast.type === 'info' || !toast.type) && <Info className="w-5 h-5 text-blue-500 flex-shrink-0" />}
+            
+            <p className="text-sm font-medium text-slate-800 dark:text-slate-200">{toast.message}</p>
+            
+            <button 
+              onClick={() => setToast(null)}
+              className="ml-4 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </AppContext.Provider>
   );
 }
@@ -88,29 +139,50 @@ function LanguageSwitcher() {
 function MainLayout() {
   const { theme, toggleTheme } = useAppContext();
   const { t } = useLanguage();
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-zinc-950 transition-colors duration-200">
+      <SSOLoginModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
+      
       {/* Header with Navigation */}
       <header className="border-b border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-6 py-4 flex items-center justify-between sticky top-0 z-50 shadow-sm">
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-8 flex-1">
           <Logo variant="horizontal" />
-          <nav className="hidden md:flex gap-6 ms-8">
+          <nav className="hidden lg:flex gap-6 ms-8">
             <a href="#" className="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-kkm-blue-light dark:hover:text-kkm-blue-light transition-colors">{t('nav.ecosystem')}</a>
             <a href="#" className="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-kkm-blue-light dark:hover:text-kkm-blue-light transition-colors">{t('nav.accelerator')}</a>
             <a href="#" className="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-kkm-blue-light dark:hover:text-kkm-blue-light transition-colors">{t('nav.investor')}</a>
           </nav>
         </div>
-        <div className="flex items-center gap-2 sm:gap-4">
+        <div className="flex items-center gap-4 flex-1 justify-end">
+          <div className="hidden md:flex relative w-full max-w-sm">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Input type="text" placeholder="Search across KKM Ecosystem..." className="pl-9 bg-slate-50 dark:bg-zinc-950 border-slate-200 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-900 transition-colors" />
+          </div>
           <LanguageSwitcher />
-          <Button variant="ghost" size="sm" onClick={toggleTheme} className="hidden sm:inline-flex">
+          <Button variant="ghost" size="sm" onClick={toggleTheme} className="hidden sm:inline-flex shrink-0">
             {theme === 'light' ? t('theme.dark') : t('theme.light')}
           </Button>
-          <Button variant="primary" size="sm">
+          <Button variant="primary" size="sm" onClick={() => setIsAuthOpen(true)} className="shrink-0">
             {t('auth.signin')}
           </Button>
         </div>
       </header>
+
+      {/* Breadcrumbs Navigation */}
+      <div className="bg-white/50 dark:bg-zinc-900/50 border-b border-slate-200/50 dark:border-zinc-800/50 px-6 py-2 backdrop-blur-sm sticky top-[73px] z-40">
+        <nav className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+          <a href="#" className="hover:text-slate-800 dark:hover:text-slate-200 transition-colors flex items-center gap-1">
+            <Home className="w-4 h-4" />
+            <span className="sr-only">Home</span>
+          </a>
+          <ChevronRight className="w-4 h-4 opacity-50" />
+          <a href="#" className="hover:text-slate-800 dark:hover:text-slate-200 transition-colors">Digital Ecosystem</a>
+          <ChevronRight className="w-4 h-4 opacity-50" />
+          <span className="text-slate-800 dark:text-slate-200 font-medium">Overview</span>
+        </nav>
+      </div>
 
       {/* Main Content Area */}
       <main className="flex-1 p-6 md:p-12 w-full max-w-7xl mx-auto space-y-24">
@@ -125,7 +197,7 @@ function MainLayout() {
             </p>
             <div className="mt-8 flex gap-4">
               <Button variant="primary" size="lg">Explore Ecosystem</Button>
-              <Button variant="outline" size="lg">Partner Login</Button>
+              <Button variant="outline" size="lg" onClick={() => setIsAuthOpen(true)}>Partner Login</Button>
             </div>
           </div>
           <div className="w-full max-w-md flex-shrink-0">
@@ -152,7 +224,7 @@ function MainLayout() {
                 </p>
               </CardContent>
               <CardFooter>
-                <Button variant="outline" className="w-full">{t('card.security.btn')}</Button>
+                <Button variant="outline" className="w-full" onClick={() => setIsAuthOpen(true)}>{t('card.security.btn')}</Button>
               </CardFooter>
             </Card>
 
@@ -190,6 +262,51 @@ function MainLayout() {
               </CardFooter>
             </Card>
           </div>
+        </section>
+
+        {/* Phase 8.1: ISO 27001 Compliance Dashboard */}
+        <section className="border-t border-slate-200 dark:border-zinc-800 pt-16">
+          <div className="text-center mb-12">
+            <h3 className="text-2xl font-semibold text-[#002855] dark:text-white mb-2">Phase 8.1: ISO 27001 Compliance Center</h3>
+            <p className="text-slate-600 dark:text-slate-400">Real-time audit tracking and security posture monitoring.</p>
+          </div>
+          <ComplianceAuditDashboard />
+        </section>
+
+        {/* Phase 8.2: Ecosystem Performance Metrics */}
+        <section className="border-t border-slate-200 dark:border-zinc-800 pt-16">
+          <div className="text-center mb-12">
+            <h3 className="text-2xl font-semibold text-[#002855] dark:text-white mb-2">Phase 8.2: Ecosystem Performance Metrics</h3>
+            <p className="text-slate-600 dark:text-slate-400">System uptime, API response times, and concurrent user tracking.</p>
+          </div>
+          <PerformanceDashboard />
+        </section>
+
+        {/* Phase 9.1: Gilt Global Logistics */}
+        <section className="border-t border-slate-200 dark:border-zinc-800 pt-16">
+          <div className="text-center mb-12">
+            <h3 className="text-2xl font-semibold text-[#002855] dark:text-white mb-2">Phase 9.1: Gilt Logistics Network</h3>
+            <p className="text-slate-600 dark:text-slate-400">Interactive visualization of simulated global shipping and anomalies.</p>
+          </div>
+          <SupplyChainMap />
+        </section>
+
+        {/* Phase 9.2: Gnova BIM Environment */}
+        <section className="border-t border-slate-200 dark:border-zinc-800 pt-16">
+          <div className="text-center mb-12">
+            <h3 className="text-2xl font-semibold text-[#002855] dark:text-white mb-2">Phase 9.2: Gnova BIM Viewer</h3>
+            <p className="text-slate-600 dark:text-slate-400">Simulating a 3D architecture view with layer controls and clash detection.</p>
+          </div>
+          <BimViewer />
+        </section>
+
+        {/* Phase 9.3: KKM-IEH Document Vault */}
+        <section className="border-t border-slate-200 dark:border-zinc-800 pt-16">
+          <div className="text-center mb-12">
+            <h3 className="text-2xl font-semibold text-[#002855] dark:text-white mb-2">Phase 9.3: KKM-IEH Secure Vault</h3>
+            <p className="text-slate-600 dark:text-slate-400">Document tracking with ISO 27001 Access Control List (ACL) workflows.</p>
+          </div>
+          <DocumentVault />
         </section>
 
         {/* Phase 5.1: Digitalization Framework */}

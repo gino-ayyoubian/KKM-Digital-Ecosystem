@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/Card';
 import { Activity, Cpu, Box, Network, Zap } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { Skeleton } from './ui/Skeleton';
 
 // Mock data generator for the real-time chart
 const generateInitialData = () => {
@@ -19,6 +20,7 @@ const generateInitialData = () => {
 };
 
 export function DigitalTwinDashboard() {
+  const [isLoading, setIsLoading] = useState(true);
   const [data, setData] = useState(generateInitialData());
   const [metrics, setMetrics] = useState({
     gmelHealth: 98.4,
@@ -28,6 +30,12 @@ export function DigitalTwinDashboard() {
   });
 
   useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 1500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (isLoading) return;
     const interval = setInterval(() => {
       setData((currentData) => {
         const newData = [...currentData.slice(1)];
@@ -50,7 +58,21 @@ export function DigitalTwinDashboard() {
     }, 2000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [isLoading]);
+
+  if (isLoading) {
+    return (
+      <div className="w-full max-w-7xl mx-auto space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Skeleton className="h-[120px]" />
+          <Skeleton className="h-[120px]" />
+          <Skeleton className="h-[120px]" />
+          <Skeleton className="h-[120px]" />
+        </div>
+        <Skeleton className="h-[400px]" />
+      </div>
+    );
+  }
 
   return (
     <div className="w-full max-w-7xl mx-auto space-y-6">
